@@ -1,0 +1,186 @@
+let totalClicks = 0;
+let balance = 0;
+let clickPower = 1;
+let purchases = 0;
+
+let clickTimes = [];
+
+// улучшененный клик:
+let clickUpgradeLevel = 0;
+let clickUpgradeCost = 40;
+
+const baseUpgradeCost = 40;
+const clickPowerGrowth = 1.1;
+const clickUpgradePriceGrowth = 1.15;
+
+// автокликер:
+let autoClickerLevel = 0;
+let autoClickerCost = 400;
+
+const autoClickerFixedCost = 500;
+const autoClickerPriceGrowth = 0.15;
+
+// теги
+
+const clickButton = document.querySelector('#click');
+const clicksDisplay = document.querySelector('#clicks');
+const balanceDisplay = document.querySelector('#balance');
+const clickPowerDisplay = document.querySelector('#click-power');
+
+const clickerArea = document.querySelector('.clicker');
+
+const upgradeButton = document.querySelector('#buy-click-upgrade');
+const purchasesDisplay = document.querySelector('#purchases-count');
+const autoClickerButton = document.querySelector('#buy-auto-clicker')
+
+const cpsDisplay = document.querySelector('#cps-value')
+const autoCPSDisplay = document.querySelector('#auto-cps-value')
+
+function updateDisplay() {
+    clicksDisplay.textContent = totalClicks;
+    balanceDisplay.textContent = balance.toFixed(1);
+    clickPowerDisplay.textContent = `+${getClickPower().toFixed(1)} за нажатие`;
+
+    autoCPSDisplay.textContent = (clickPower * autoClickerLevel).toFixed(1);
+    autoClickerButton.textContent = `Купить — ${autoClickerCost}`;
+    autoClickerButton.disabled = balance < autoClickerCost;
+
+    purchasesDisplay.textContent = `Покупок: ${purchases}`;
+
+    upgradeButton.textContent = `Купить — ${clickUpgradeCost}`;
+    upgradeButton.disabled = balance < clickUpgradeCost;
+}
+
+function saveGame() {
+    const gameData = {
+        totalClicks: totalClicks,
+        balance: balance,
+        clickPower: clickPower,
+        purchases: purchases,
+
+        clickUpgradeLevel: clickUpgradeLevel,
+        clickUpgradeCost: clickUpgradeCost,
+
+        autoClickerLevel: autoClickerLevel,
+        autoClickerCost: autoClickerCost
+    };
+
+    localStorage.setItem('saveClicker', JSON.stringify(gameData))
+}
+
+function loadGame() {
+    const savedData = localStorage.getItem('saveClicker');
+
+    if(!savedData) {
+        return;
+    }
+
+    const gameData = JSON.parse(savedData);
+
+    totalClicks = gameData.totalClicks;
+    balance = gameData.balance;
+    clickPower = gameData.clickPower;
+    purchases = gameData.purchases;
+
+    clickUpgradeLevel = gameData.clickUpgradeLevel;
+    clickUpgradeCost = gameData.clickUpgradeCost;
+
+    autoClickerLevel = gameData.autoClickerLevel;
+    autoClickerCost = gameData.autoClickerCost;
+}
+
+function getClickPower() {
+    return Math.ceil(clickPower * 10) / 10;
+}
+
+function showClickFeedback() {
+    const feedback = document.createElement('span');
+
+    feedback.classList.add('click-feedback');
+    feedback.textContent = `+${getClickPower().toFixed(1)}`;
+
+    clickerArea.append(feedback);
+
+    feedback.addEventListener('animationend', function() {
+        feedback.remove();
+    }, { once: true });
+}
+
+function updateCPS() {
+    const currentTime = Date.now();
+
+    clickTimes = clickTimes.filter(function(time) {
+        return currentTime - time <= 1000;
+    });
+
+    const cps = clickTimes.length;
+
+    cpsDisplay.textContent = cps;
+}
+function generateAutoIncome() {
+    const autoIncome = getClickPower() * autoClickerLevel;
+    balance += autoIncome;
+
+    updateDisplay();
+    saveGame();
+}
+
+clickButton.addEventListener('click', function() {
+    totalClicks += 1;
+    balance += getClickPower();
+
+    clickTimes.push(Date.now());
+
+    updateCPS();
+    saveGame();
+    updateDisplay();
+    showClickFeedback();
+});
+
+upgradeButton.addEventListener('click', function() {
+    if (balance < clickUpgradeCost) {
+        return;
+    }
+
+    balance -= clickUpgradeCost;
+    clickUpgradeLevel += 1;
+    purchases += 1;
+
+    clickPower = Number(
+        (clickPower * clickPowerGrowth).toFixed(3)
+    );
+
+    clickUpgradeCost = Number(
+        (baseUpgradeCost + (clickUpgradeCost * clickUpgradePriceGrowth)).toFixed(2)
+    );
+
+    updateDisplay();
+    saveGame();
+});
+
+autoClickerButton.addEventListener('click', function() {
+    if (balance < autoClickerCost) {
+        return;
+    }
+
+    balance -= autoClickerCost;
+    autoClickerLevel += 1;
+    purchases += 1;
+
+    autoClickerCost = Math.round(
+        autoClickerCost +
+        autoClickerFixedCost +
+        autoClickerCost * autoClickerPriceGrowth
+    );
+    updateDisplay();
+    saveGame();
+})
+
+loadGame();
+
+updateDisplay();
+updateCPS();
+
+setInterval(updateCPS, 100);
+setInterval(generateAutoIncome, 1000);
+

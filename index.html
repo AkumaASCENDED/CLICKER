@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Кликер</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="./script.js" defer></script>
+</head>
+<body>
+    <header class="header">
+        <h1 class="title">CLICKER</h1>
+        <button class="btn player-profile">ПРОФИЛЬ ИГРОКА</button>
+    </header>
+
+    <main>
+        <section class="game-column">
+            <section class="clicker--container">
+                <div class="game-stats">
+                    <div class="game-stats__primary">
+                        <div class="stat-clicks">
+                            <span class="clicks">ВСЕГО КЛИКОВ</span>
+                            <h2 id="clicks">0</h2>
+                        </div>
+                        <div class="stat-balance">
+                            <span class="balance">БАЛАНС</span>
+                            <h2 id="balance">0.0</h2>
+                        </div>
+                    </div>
+                    <div class="game-stats__secondary">
+                        <div class="stat-cps">
+                            <h4 id="cps-value">0</h4>
+                            <span>CPS</span>
+                        </div>
+                        <div class="stat-auto-cps">
+                            <h4 id="auto-cps-value">0</h4>
+                            <span>auto CPS</span>
+                        </div>
+                        <div class="stat-multiplier">
+                            <h4 id="multiplier-value">x1</h4>
+                            <span>multiplier</span>
+                        </div>
+                        <div class="stat-gpm">
+                            <h4 id="gpm-value">0</h4>
+                            <span>GPM</span>
+                            <!-- (gold per minute) - денег в минуту -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="clicker">
+                    <h2>Нажимай!</h2>
+                    <button class="btn click" id="click">CLICK!</button>
+                    <!-- в будущем +1 будет заменяться на +1.1, +1.25 и тд -->
+                    <span id="click-power">x1 за нажатие</span>
+                </div>
+            </section>
+
+            <section class="upgrades">
+                <article class="buyed-upgrade-card">
+                    <div class="buyed-upgrade-card__info">
+
+                    </div>
+                </article>
+                <article class="buyed-upgrade-card">
+                    <div class="buyed-upgrade-card__info">
+                        
+                    </div>
+                </article>
+            </section>
+        </section>
+
+        <aside class="sidebar">
+            <section class="shop--container">
+                <div class="shop--info">
+                    <h3>Магазин улучшений</h3>
+                    <span class="purchases" id="purchases-count">0 покупок</span>
+                </div>
+                <div class="shop">
+                    <article class="upgrade-card">
+                        <div class="upgrade-card__info">
+                            <h4>Усиленный Клик</h4>
+                            <p>увеличивает доход за нажатие на 0.1</p>
+                        </div>
+                        <button class="btn upgrade-button" id="buy-click-upgrade"></button>
+                    </article>
+                    <article class="upgrade-card">
+                        <div class="upgrade-card__info">
+                            <h4>Автокликер</h4>
+                            <p>Дает clickPower в секунду за каждый уровень.<br>(не считается за клик)</p>
+                        </div>
+                        <button class="btn upgrade-button" id="buy-auto-clicker"></button>
+                    </article>
+                </div>
+            </section>
+            <div class="additional-info">
+
+            </div>
+        </aside>
+    </main>
+</body>
+</html>
