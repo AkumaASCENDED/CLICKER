@@ -8,6 +8,7 @@ let clickTimes = [];
 // улучшененный клик:
 let clickUpgradeLevel = 0;
 let clickUpgradeCost = 40;
+let clickPowerLevel = 0;
 
 const baseUpgradeCost = 40;
 const clickPowerGrowth = 1.1;
@@ -27,6 +28,9 @@ const clicksDisplay = document.querySelector('#clicks');
 const balanceDisplay = document.querySelector('#balance');
 const clickPowerDisplay = document.querySelector('#click-power');
 
+const buyedClickPowerLevelDisplay = document.querySelector('.buyed-clickPower-level')
+const buyedClickPowerInfoDisplay = document.querySelector('.buyed-clickPower-info')
+
 const clickerArea = document.querySelector('.clicker');
 
 const upgradeButton = document.querySelector('#buy-click-upgrade');
@@ -40,6 +44,9 @@ function updateDisplay() {
     clicksDisplay.textContent = totalClicks;
     balanceDisplay.textContent = balance.toFixed(1);
     clickPowerDisplay.textContent = `+${getClickPower().toFixed(1)} за нажатие`;
+
+    buyedClickPowerLevelDisplay.textContent = `Ваш Усиленный клик прямо сейчас дает вам +${powerfullClick.toFixed(1)}`
+    buyedClickPowerInfoDisplay.textContent = `Уровень вашего Усиленного клика прямо сейчас: ${clickPowerLevel}`
 
     autoCPSDisplay.textContent = (clickPower * autoClickerLevel).toFixed(1);
     autoClickerButton.textContent = `Купить — ${autoClickerCost}`;
@@ -60,6 +67,7 @@ function saveGame() {
 
         clickUpgradeLevel: clickUpgradeLevel,
         clickUpgradeCost: clickUpgradeCost,
+        clickPowerLevel: clickPowerLevel,
 
         autoClickerLevel: autoClickerLevel,
         autoClickerCost: autoClickerCost
@@ -82,6 +90,7 @@ function loadGame() {
     clickPower = gameData.clickPower;
     purchases = gameData.purchases;
 
+    clickPowerLevel = gameData.clickPowerLevel;
     clickUpgradeLevel = gameData.clickUpgradeLevel;
     clickUpgradeCost = gameData.clickUpgradeCost;
 
@@ -93,6 +102,7 @@ function getClickPower() {
     return Math.ceil(clickPower * 10) / 10;
 }
 
+// анимация кликов
 function showClickFeedback() {
     const feedback = document.createElement('span');
 
@@ -106,6 +116,7 @@ function showClickFeedback() {
     }, { once: true });
 }
 
+// кпс игрока
 function updateCPS() {
     const currentTime = Date.now();
 
@@ -122,9 +133,9 @@ function generateAutoIncome() {
     balance += autoIncome;
 
     updateDisplay();
-    saveGame();
 }
 
+// игровая кнопка
 clickButton.addEventListener('click', function() {
     totalClicks += 1;
     balance += getClickPower();
@@ -137,6 +148,7 @@ clickButton.addEventListener('click', function() {
     showClickFeedback();
 });
 
+// покупка усиленного клика
 upgradeButton.addEventListener('click', function() {
     if (balance < clickUpgradeCost) {
         return;
@@ -145,6 +157,9 @@ upgradeButton.addEventListener('click', function() {
     balance -= clickUpgradeCost;
     clickUpgradeLevel += 1;
     purchases += 1;
+    clickPowerLevel += 1;
+
+    const powerfullClick = clickPower - 1;
 
     clickPower = Number(
         (clickPower * clickPowerGrowth).toFixed(3)
@@ -158,6 +173,7 @@ upgradeButton.addEventListener('click', function() {
     saveGame();
 });
 
+// автокликер
 autoClickerButton.addEventListener('click', function() {
     if (balance < autoClickerCost) {
         return;

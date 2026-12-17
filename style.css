@@ -256,7 +256,7 @@ main {
     }
 }
 
-.upgrade-card {
+.upgrade-card, .buyed-upgrade-card {
     display: flex;
     align-items: center;
     justify-content: space-between;
