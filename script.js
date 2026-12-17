@@ -54,7 +54,7 @@ function updateDisplay() {
     buyedClickPowerInfoDisplay.textContent = `Уровень вашего Усиленного клика прямо сейчас: ${clickUpgradeLevel}`
 
     buyedAutoClickerLevelDisplay.textContent = `Автокликер (уровень ${autoClickerLevel})`
-    buyedAutoClickerInfoDisplay.textContent = `+${(getClickPower() * autoClickerLevel).toFixed(1)} авто CPS`
+    buyedAutoClickerInfoDisplay.textContent = `+${(getClickPower() * autoClickerLevel).toFixed(1)} авто CPS (${autoClickerLevel} кликов в секунду)`
 
     if (clickUpgradeLevel > 0) {
         buyedClickPowerCard.classList.remove('hidden')
