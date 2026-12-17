@@ -146,6 +146,7 @@ main {
     font-weight: bold;
     box-shadow: 0 0 35px #8c20b5;
     transition: transform 0.15s, box-shadow 0.15s;
+    user-select: none;
 }
 
 .click:hover {
@@ -263,6 +264,10 @@ main {
     justify-content: space-between;
     gap: 15px;
     padding: 18px 0;
+}
+
+.upgrade-button:hover {
+    border: 2px solid purple;
 }
 
 .buyed-upgrade-card:not(:last-child) {
