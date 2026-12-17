@@ -50,6 +50,7 @@ span {
     border-radius: 10px;
     padding: 12px 20px;
     transition: 0.2s;
+    cursor: pointer;
 }
 
 .btn:hover {
@@ -262,6 +263,16 @@ main {
     justify-content: space-between;
     gap: 15px;
     padding: 18px 0;
+}
+
+.buyed-upgrade-card:not(:last-child) {
+    border-bottom: 1px solid #492456;
+    margin-bottom: 10px;
+    padding-bottom: 18px;
+}
+
+.hidden {
+    display: none;
 }
 
 .upgrade-card__info {

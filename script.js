@@ -28,8 +28,13 @@ const clicksDisplay = document.querySelector('#clicks');
 const balanceDisplay = document.querySelector('#balance');
 const clickPowerDisplay = document.querySelector('#click-power');
 
-const buyedClickPowerLevelDisplay = document.querySelector('.buyed-clickPower-level')
-const buyedClickPowerInfoDisplay = document.querySelector('.buyed-clickPower-info')
+const buyedClickPowerLevelDisplay = document.querySelector('#buyed-clickPower-level')
+const buyedClickPowerInfoDisplay = document.querySelector('#buyed-clickPower-info')
+const buyedAutoClickerLevelDisplay = document.querySelector('#buyed-autoClicker-level')
+const buyedAutoClickerInfoDisplay = document.querySelector('#buyed-autoClicker-info')
+
+const buyedClickPowerCard = document.querySelector('#buyed-click-power-card')
+const buyedAutoClickerCard = document.querySelector('#buyed-auto-clicker-card')
 
 const clickerArea = document.querySelector('.clicker');
 
@@ -45,8 +50,23 @@ function updateDisplay() {
     balanceDisplay.textContent = balance.toFixed(1);
     clickPowerDisplay.textContent = `+${getClickPower().toFixed(1)} за нажатие`;
 
-    buyedClickPowerLevelDisplay.textContent = `Ваш Усиленный клик прямо сейчас дает вам +${powerfullClick.toFixed(1)}`
-    buyedClickPowerInfoDisplay.textContent = `Уровень вашего Усиленного клика прямо сейчас: ${clickPowerLevel}`
+    buyedClickPowerLevelDisplay.textContent = `Ваш Усиленный клик прямо сейчас дает вам +${(getClickPower() - 1).toFixed(1)}`
+    buyedClickPowerInfoDisplay.textContent = `Уровень вашего Усиленного клика прямо сейчас: ${clickUpgradeLevel}`
+
+    buyedAutoClickerLevelDisplay.textContent = `Автокликер (уровень ${autoClickerLevel})`
+    buyedAutoClickerInfoDisplay.textContent = `+${(getClickPower() * autoClickerLevel).toFixed(1)} авто CPS`
+
+    if (clickUpgradeLevel > 0) {
+        buyedClickPowerCard.classList.remove('hidden')
+    } else {
+        buyedClickPowerCard.classList.add('hidden')
+    }
+
+    if (autoClickerLevel > 0) {
+        buyedAutoClickerCard.classList.remove('hidden')
+    } else {
+        buyedAutoClickerCard.classList.add('hidden')
+    }
 
     autoCPSDisplay.textContent = (clickPower * autoClickerLevel).toFixed(1);
     autoClickerButton.textContent = `Купить — ${autoClickerCost}`;
@@ -67,7 +87,6 @@ function saveGame() {
 
         clickUpgradeLevel: clickUpgradeLevel,
         clickUpgradeCost: clickUpgradeCost,
-        clickPowerLevel: clickPowerLevel,
 
         autoClickerLevel: autoClickerLevel,
         autoClickerCost: autoClickerCost
@@ -90,7 +109,6 @@ function loadGame() {
     clickPower = gameData.clickPower;
     purchases = gameData.purchases;
 
-    clickPowerLevel = gameData.clickPowerLevel;
     clickUpgradeLevel = gameData.clickUpgradeLevel;
     clickUpgradeCost = gameData.clickUpgradeCost;
 
@@ -157,9 +175,6 @@ upgradeButton.addEventListener('click', function() {
     balance -= clickUpgradeCost;
     clickUpgradeLevel += 1;
     purchases += 1;
-    clickPowerLevel += 1;
-
-    const powerfullClick = clickPower - 1;
 
     clickPower = Number(
         (clickPower * clickPowerGrowth).toFixed(3)
