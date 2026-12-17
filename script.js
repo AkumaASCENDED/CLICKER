@@ -22,10 +22,9 @@ const autoClickerPriceGrowth = 0.15;
 
 // Множитель:
 let multiplierLevel = 0;
-let multiplierDisplayLevel = 1;
 let baseMultiplier = 1.2;
 let multiplier = 1;
-let baseMultiplierCost = 2500;
+let multiplierGoal = 2500;
 
 // ТЕГИ
 const clickButton = document.querySelector('#click');
@@ -37,9 +36,12 @@ const buyedClickPowerLevelDisplay = document.querySelector('#buyed-clickPower-le
 const buyedClickPowerInfoDisplay = document.querySelector('#buyed-clickPower-info')
 const buyedAutoClickerLevelDisplay = document.querySelector('#buyed-autoClicker-level')
 const buyedAutoClickerInfoDisplay = document.querySelector('#buyed-autoClicker-info')
+const buyedMultiplierLevelDisplay = document.querySelector('#buyed-multiplier-level')
+const buyedMultiplierInfoDisplay = document.querySelector('#buyed-multiplier-info')
 
 const buyedClickPowerCard = document.querySelector('#buyed-click-power-card')
 const buyedAutoClickerCard = document.querySelector('#buyed-auto-clicker-card')
+const buyedMultiplierCard = document.querySelector('#buyed-multiplier-card')
 
 const clickerArea = document.querySelector('.clicker');
 
@@ -52,18 +54,22 @@ const cpsDisplay = document.querySelector('#cps-value')
 const autoCPSDisplay = document.querySelector('#auto-cps-value')
 
 const multiplierDisplay = document.querySelector('#multiplier-value')
+const gpmDisplay = document.querySelector('#gpm-value')
 
 function updateDisplay() {
     clicksDisplay.textContent = totalClicks;
     balanceDisplay.textContent = balance.toFixed(1);
     clickPowerDisplay.textContent = `+${getClickPower().toFixed(1)} за нажатие`;
 
-    buyedClickPowerLevelDisplay.textContent = `Ваш Усиленный клик прямо сейчас дает вам +${(getClickPower() - 1).toFixed(1)}`
-    buyedClickPowerInfoDisplay.textContent = `Уровень вашего Усиленного клика прямо сейчас: ${clickUpgradeLevel}`
+    buyedClickPowerLevelDisplay.textContent = `Усиленный клик (уровень ${clickUpgradeLevel})`
+    buyedClickPowerInfoDisplay.textContent = `Ваш Усиленный клик прямо сейчас дает вам +${(clickPower - 1).toFixed(1)} за нажатие`
 
     buyedAutoClickerLevelDisplay.textContent = `Автокликер (уровень ${autoClickerLevel})`
-    buyedAutoClickerInfoDisplay.textContent = `+${(getClickPower() * autoClickerLevel).toFixed(1)} авто CPS (${autoClickerLevel} кликов в секунду)`
-    multiplierDisplay.textContent = `x${multiplier}`
+    buyedAutoClickerInfoDisplay.textContent = `+${(clickPower * autoClickerLevel).toFixed(1)} авто CPS (${autoClickerLevel} кликов в секунду)`
+    multiplierDisplay.textContent = `x${multiplier.toFixed(2)}`
+
+    buyedMultiplierLevelDisplay.textContent = `Множитель (уровень ${multiplierLevel})`
+    buyedMultiplierInfoDisplay.textContent = `увеличивает ваш доход от всех источников в x${multiplier.toFixed(2)} раз`
 
     if (clickUpgradeLevel > 0) {
         buyedClickPowerCard.classList.remove('hidden')
@@ -77,6 +83,12 @@ function updateDisplay() {
         buyedAutoClickerCard.classList.add('hidden')
     }
 
+    if (multiplierLevel > 0) {
+        buyedMultiplierCard.classList.remove('hidden')
+    } else {
+        buyedMultiplierCard.classList.add('hidden')
+    }
+
     autoCPSDisplay.textContent = (getClickPower() * autoClickerLevel).toFixed(1);
     autoClickerButton.textContent = `Купить — ${autoClickerCost}`;
     autoClickerButton.disabled = balance < autoClickerCost;
@@ -86,7 +98,8 @@ function updateDisplay() {
     upgradeButton.textContent = `Купить — ${clickUpgradeCost}`;
     upgradeButton.disabled = balance < clickUpgradeCost;
 
-    multiplierButton.textContent = `${baseMultiplierCost} Кликов`;
+    multiplierButton.textContent = `Купить — цель ${multiplierGoal} кликов`;
+    multiplierButton.disabled = totalClicks < multiplierGoal;
 }
 
 function saveGame() {
@@ -103,7 +116,7 @@ function saveGame() {
         autoClickerCost: autoClickerCost,
 
         multiplierLevel: multiplierLevel,
-        baseMultiplierCost: baseMultiplierCost
+        multiplierGoal: multiplierGoal
     };
 
     localStorage.setItem('saveClicker', JSON.stringify(gameData))
@@ -130,9 +143,9 @@ function loadGame() {
     autoClickerCost = gameData.autoClickerCost;
 
     multiplierLevel = gameData.multiplierLevel || 0;
-    baseMultiplierCost = gameData.baseMultiplierCost || 2500;
+    multiplierGoal = gameData.multiplierGoal || 2500;
 
-    multiplier = baseMultiplier * multiplierLevel;
+    multiplier = baseMultiplier ** multiplierLevel;
 }
 
 function getClickPower() {
@@ -169,15 +182,21 @@ function generateAutoIncome() {
     const autoIncome = getClickPower() * autoClickerLevel;
     balance += autoIncome;
 
+    const nowSecond = Math.floor(Date.now() / 1000)
+    incomeBuckets[nowSecond] = (incomeBuckets[nowSecond] || 0) + autoIncome
+
     updateDisplay();
 }
 
 // игровая кнопка
 clickButton.addEventListener('click', function() {
     totalClicks += 1;
-    balance += getClickPower();
+    const clickIncome = getClickPower()
+    balance += clickIncome;
 
     clickTimes.push(Date.now());
+    const nowSecond = Math.floor(Date.now() / 1000)
+    incomeBuckets[nowSecond] = (incomeBuckets[nowSecond] || 0) + clickIncome
 
     updateCPS();
     saveGame();
@@ -229,7 +248,7 @@ autoClickerButton.addEventListener('click', function() {
 
 // Множитель
 multiplierButton.addEventListener('click', function() {
-    if (totalClicks < baseMultiplierCost) {
+    if (totalClicks < multiplierGoal) {
         return;
     }
 
@@ -237,17 +256,24 @@ multiplierButton.addEventListener('click', function() {
 
     multiplierLevel += 1;
     multiplier = baseMultiplier ** multiplierLevel;
-    multiplierDisplayLevel += 1;
-    baseMultiplierCost = baseMultiplierCost * multiplierDisplayLevel;
+    multiplierGoal += 2500;
     updateDisplay();
     saveGame();
 })
 
-// gpm
-function GPM() {
-    const currentTime = Date.now();
+let incomeBuckets = {}
 
+function updateGPM() {
+    const currentSecond = Math.floor(Date.now() / 1000)
 
+    for (const second in incomeBuckets) {
+        if (currentSecond - parseInt(second) > 2) {
+            delete incomeBuckets[second]
+        }
+    }
+
+    const gpm = incomeBuckets[currentSecond] || incomeBuckets[currentSecond - 1] || 0
+    gpmDisplay.textContent = gpm.toFixed(1)
 }
 
 loadGame();
@@ -257,5 +283,6 @@ updateCPS();
 
 setInterval(updateCPS, 100);
 setInterval(generateAutoIncome, 1000);
+setInterval(updateGPM, 500);
 
 setInterval(saveGame, 20000)
