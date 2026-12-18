@@ -98,7 +98,7 @@ function updateDisplay() {
     upgradeButton.textContent = `Купить — ${clickUpgradeCost}`;
     upgradeButton.disabled = balance < clickUpgradeCost;
 
-    multiplierButton.textContent = `Купить — цель ${multiplierGoal} кликов`;
+    multiplierButton.textContent = `Купить — ${multiplierGoal} кликов`;
     multiplierButton.disabled = totalClicks < multiplierGoal;
 }
 

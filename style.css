@@ -51,6 +51,7 @@ span {
     padding: 12px 20px;
     transition: 0.2s;
     cursor: pointer;
+    user-select: none;
 }
 
 .btn:hover {
@@ -68,6 +69,10 @@ main {
 .game-column,
 .sidebar {
     min-width: 0;
+}
+
+.game-column {
+    user-select: none;
 }
 
 .clicker--container {
