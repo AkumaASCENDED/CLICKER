@@ -62,7 +62,7 @@ const gpmDisplay = document.querySelector('#gpm-value')
 
 function updateDisplay() {
     clicksDisplay.textContent = totalClicks;
-    balanceDisplay.textContent = balance.toFixed(1);
+    balanceDisplay.textContent = Math.ceil(balance);
     clickPowerDisplay.textContent = `+${getClickPower().toFixed(1)} за нажатие`;
 
     buyedClickPowerLevelDisplay.textContent = `Усиленный клик (уровень ${clickUpgradeLevel})`
@@ -144,7 +144,12 @@ function loadGame() {
         return;
     }
 
-    const gameData = JSON.parse(savedData);
+    let gameData;
+    try {
+        gameData = JSON.parse(savedData);
+    } catch (e) {
+        return;
+    }
 
     totalClicks = gameData.totalClicks;
     balance = gameData.balance;
@@ -219,7 +224,6 @@ clickButton.addEventListener('click', function() {
     });
 
     updateCPS();
-    saveGame();
     updateDisplay();
     showClickFeedback();
 });

@@ -104,13 +104,16 @@ button {
     border: none;
 }
 
+button:focus-visible {
+    outline: 2px solid #d77aff;
+    outline-offset: 2px;
+}
+
 h1, h2, h3, h4, p {
     margin: 0;
 }
 
-span {
-    color: #bda9c7;
-}
+
 
 .header {
     display: flex;
@@ -123,6 +126,7 @@ span {
 .title {
     font-size: 2rem;
     letter-spacing: 4px;
+    font-family: 'Russo One', sans-serif;
 }
 
 .btn {
@@ -248,6 +252,7 @@ main {
 
 #click:hover {
     filter: brightness(1.15);
+    transform: translateY(-2px);
 }
 
 #click:active {
@@ -372,6 +377,12 @@ main {
     justify-content: space-between;
     gap: 15px;
     padding: 18px 0;
+}
+
+.shop .upgrade-card:not(:last-child) {
+    border-bottom: 1px solid #492456;
+    margin-bottom: 15px;
+    padding-bottom: 15px;
 }
 
 .upgrade-button:hover {
