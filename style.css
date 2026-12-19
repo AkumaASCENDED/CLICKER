@@ -11,7 +11,7 @@ body {
     margin: 0;
     padding: 0 3%;
     min-height: 100vh;
-    font-family: Arial, sans-serif;
+    font-family: 'Manrope', sans-serif;
     line-height: 1.5;
     background: #1b0024;
     color: #f5eaff;
@@ -141,26 +141,48 @@ main {
     font-size: 1.8rem;
 }
 
-.click {
-    width: 210px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, #bd55ed, #7314a0 65%, #41005c);
+#click {
+    background: radial-gradient(
+        circle at 35% 25%,
+        #d77aff,
+        #9225c5 55%,
+        #510078
+    );
+    border: 2px solid #d88aff;
+    border-radius: 25px;
+    box-shadow:
+        0 6px 0 #35004e,
+        0 10px 25px rgba(153, 35, 210, 0.35),
+        inset 0 2px 5px rgba(255, 255, 255, 0.25);
+    font-family: 'Russo One', sans-serif;
+    font-size: 32px;
+    letter-spacing: 3px;
     color: white;
-    font-size: 1.5rem;
-    font-weight: bold;
-    box-shadow: 0 0 35px #8c20b5;
-    transition: transform 0.15s, box-shadow 0.15s;
-    user-select: none;
+    text-shadow: 0 2px 4px rgba(40, 0, 60, 0.6);
+    font-weight: 800;
+
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s, filter 0.12s;
 }
 
-.click:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 50px #a42bd2;
+#click:hover {
+    filter: brightness(1.15);
 }
 
-.click:active {
-    transform: scale(0.94);
+#click:active {
+    transform: translateY(5px);
+
+    box-shadow:
+        0 2px 0 #35004e,
+        0 4px 13px rgba(153, 35, 210, 0.3),
+        inset 0 2px 5px rgba(255, 255, 255, 0.25);
+
+    background: radial-gradient(
+        circle at 35% 25%,
+        #c766f0,
+        #8e12c8 55%,
+        #5b0085
+    );
 }
 
 .shop--container,

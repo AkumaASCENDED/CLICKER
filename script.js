@@ -5,6 +5,9 @@ let purchases = 0;
 
 let clickTimes = [];
 
+let lastGPMUpdate = Date.now();
+let incomeHistory = [];
+
 // улучшененный клик:
 let clickUpgradeLevel = 0;
 let clickUpgradeCost = 40;
@@ -102,6 +105,11 @@ function updateDisplay() {
     multiplierButton.disabled = totalClicks < multiplierGoal;
 }
 
+function gameTick() {
+    generateAutoIncome();
+    updateGPM();
+}
+
 function saveGame() {
     const gameData = {
         totalClicks: totalClicks,
@@ -182,8 +190,10 @@ function generateAutoIncome() {
     const autoIncome = getClickPower() * autoClickerLevel;
     balance += autoIncome;
 
-    const nowSecond = Math.floor(Date.now() / 1000)
-    incomeBuckets[nowSecond] = (incomeBuckets[nowSecond] || 0) + autoIncome
+    incomeHistory.push({
+        amount: autoIncome,
+        time: Date.now()
+    });
 
     updateDisplay();
 }
@@ -195,8 +205,11 @@ clickButton.addEventListener('click', function() {
     balance += clickIncome;
 
     clickTimes.push(Date.now());
-    const nowSecond = Math.floor(Date.now() / 1000)
-    incomeBuckets[nowSecond] = (incomeBuckets[nowSecond] || 0) + clickIncome
+
+    incomeHistory.push({
+        amount: clickIncome,
+        time: Date.now()
+    });
 
     updateCPS();
     saveGame();
@@ -261,28 +274,32 @@ multiplierButton.addEventListener('click', function() {
     saveGame();
 })
 
-let incomeBuckets = {}
-
 function updateGPM() {
-    const currentSecond = Math.floor(Date.now() / 1000)
+    const currentTime = Date.now();
 
-    for (const second in incomeBuckets) {
-        if (currentSecond - parseInt(second) > 2) {
-            delete incomeBuckets[second]
-        }
-    }
+    const income = incomeHistory.filter(function(item) {
+        return item.time > lastGPMUpdate &&
+               item.time <= currentTime;
+    });
 
-    const gpm = incomeBuckets[currentSecond] || incomeBuckets[currentSecond - 1] || 0
-    gpmDisplay.textContent = gpm.toFixed(1)
+    const gpm = income.reduce(function(total, item) {
+        return total + item.amount;
+    }, 0);
+
+    gpmDisplay.textContent = gpm.toFixed(1);
+
+    incomeHistory = incomeHistory.filter(function(item) {
+        return item.time > currentTime;
+    });
+
+    lastGPMUpdate = currentTime;
 }
-
 loadGame();
 
 updateDisplay();
 updateCPS();
 
 setInterval(updateCPS, 100);
-setInterval(generateAutoIncome, 1000);
-setInterval(updateGPM, 500);
+setInterval(gameTick, 1000);
 
 setInterval(saveGame, 20000)
