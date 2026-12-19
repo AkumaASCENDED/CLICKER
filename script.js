@@ -1,5 +1,6 @@
 let totalClicks = 0;
 let balance = 0;
+let totalEarned = 0;
 let clickPower = 1;
 let purchases = 0;
 
@@ -121,6 +122,7 @@ function saveGame() {
     const gameData = {
         totalClicks: totalClicks,
         balance: balance,
+        totalEarned: totalEarned,
         clickPower: clickPower,
         purchases: purchases,
 
@@ -153,6 +155,7 @@ function loadGame() {
 
     totalClicks = gameData.totalClicks;
     balance = gameData.balance;
+    totalEarned = gameData.totalEarned || 0;
     clickPower = gameData.clickPower;
     purchases = gameData.purchases;
 
@@ -201,6 +204,7 @@ function updateCPS() {
 function generateAutoIncome() {
     const autoIncome = getClickPower() * autoClickerLevel;
     balance += autoIncome;
+    totalEarned += autoIncome;
 
     incomeHistory.push({
         amount: autoIncome,
@@ -215,6 +219,7 @@ clickButton.addEventListener('click', function() {
     totalClicks += 1;
     const clickIncome = getClickPower()
     balance += clickIncome;
+    totalEarned += clickIncome;
 
     clickTimes.push(Date.now());
 
