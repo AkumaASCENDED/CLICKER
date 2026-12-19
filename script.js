@@ -14,7 +14,7 @@ let clickUpgradeCost = 40;
 
 const baseUpgradeCost = 40;
 const clickPowerGrowth = 1.1;
-const clickUpgradePriceGrowth = 1.15;
+const clickUpgradePriceGrowth = 1.22;
 
 // автокликер:
 let autoClickerLevel = 0;
@@ -45,6 +45,7 @@ const buyedMultiplierInfoDisplay = document.querySelector('#buyed-multiplier-inf
 const buyedClickPowerCard = document.querySelector('#buyed-click-power-card')
 const buyedAutoClickerCard = document.querySelector('#buyed-auto-clicker-card')
 const buyedMultiplierCard = document.querySelector('#buyed-multiplier-card')
+const buyedUpgrades = document.querySelector('#buyed-upgrades')
 
 const clickerArea = document.querySelector('.clicker');
 
@@ -73,6 +74,12 @@ function updateDisplay() {
 
     buyedMultiplierLevelDisplay.textContent = `Множитель (уровень ${multiplierLevel})`
     buyedMultiplierInfoDisplay.textContent = `увеличивает ваш доход от всех источников в x${multiplier.toFixed(2)} раз`
+
+    if (purchases > 0) {
+        buyedUpgrades.classList.remove('hidden')
+    } else {
+        buyedUpgrades.classList.add('hidden')
+    }
 
     if (clickUpgradeLevel > 0) {
         buyedClickPowerCard.classList.remove('hidden')
@@ -232,8 +239,8 @@ upgradeButton.addEventListener('click', function() {
         (clickPower * clickPowerGrowth).toFixed(3)
     );
 
-    clickUpgradeCost = Number(
-        (baseUpgradeCost + (clickUpgradeCost * clickUpgradePriceGrowth)).toFixed(2)
+    clickUpgradeCost = Math.ceil(
+        (baseUpgradeCost + (clickUpgradeCost * clickUpgradePriceGrowth))
     );
 
     updateDisplay();
@@ -250,7 +257,7 @@ autoClickerButton.addEventListener('click', function() {
     autoClickerLevel += 1;
     purchases += 1;
 
-    autoClickerCost = Math.round(
+    autoClickerCost = Math.ceil(
         autoClickerCost +
         autoClickerFixedCost +
         autoClickerCost * autoClickerPriceGrowth
@@ -302,4 +309,4 @@ updateCPS();
 setInterval(updateCPS, 100);
 setInterval(gameTick, 1000);
 
-setInterval(saveGame, 20000)
+setInterval(saveGame, 20000) 
