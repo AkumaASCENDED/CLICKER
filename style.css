@@ -422,3 +422,208 @@ main {
         align-items: stretch;
     }
 }
+
+/* Профиль */
+.profile-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+}
+
+.profile-modal {
+    width: 100%;
+    max-width: 700px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    border: 1px solid rgba(170, 100, 255, 0.3);
+    border-radius: 20px;
+    background: #171126;
+    box-shadow: 0 0 40px rgba(130, 60, 255, 0.2);
+    animation: profile-fade-in 0.3s ease-out forwards;
+    position: relative;
+}
+
+.profile-overlay.hidden {
+    display: none;
+}
+
+/* ===== Профиль игрока ===== */
+
+/* Анимация плавного появления модального окна */
+@keyframes profile-fade-in {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Заголовок профиля */
+.profile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #492456;
+    margin-bottom: 25px;
+}
+
+.profile-header h2 {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    color: #f5eaff;
+    margin: 0;
+}
+
+/* Кнопка закрытия */
+.profile-close {
+    background: transparent;
+    border: 1px solid rgba(215, 119, 255, 0.4);
+    color: #f5eaff;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-family: 'Russo One', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.profile-close:hover {
+    background: rgba(215, 119, 255, 0.15);
+    border-color: #d77aff;
+    box-shadow: 0 0 15px rgba(215, 119, 255, 0.25);
+}
+
+.profile-close:focus-visible {
+    outline: 2px solid #d77aff;
+    outline-offset: 2px;
+}
+
+/* Секции профиля */
+.profile-section {
+    margin-bottom: 30px;
+}
+
+.profile-section:last-child {
+    margin-bottom: 0;
+}
+
+.profile-section h3 {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.1rem;
+    letter-spacing: 1.5px;
+    color: #d77aff;
+    margin-bottom: 15px;
+    padding-left: 8px;
+    border-left: 3px solid #d77aff;
+}
+
+/* Сетка карточек статистики */
+.profile-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+}
+
+/* Карточка статистики */
+.profile-stat {
+    background: #1f002b;
+    border: 1px solid #4b1760;
+    border-radius: 14px;
+    padding: 18px 14px;
+    text-align: center;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+}
+
+.profile-stat::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #d77aff, #8e12c8);
+    opacity: 0.9;
+}
+
+.profile-stat:hover {
+    border-color: #d77aff;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(215, 119, 255, 0.15);
+}
+
+.profile-stat:hover::before {
+    box-shadow: 0 0 20px rgba(215, 119, 255, 0.6);
+}
+
+.profile-stat-label {
+    font-size: 0.8rem;
+    color: #bda9c7;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.profile-stat-value {
+    font-family: 'Russo One', sans-serif;
+    font-size: 1.75rem;
+    color: #f5eaff;
+    display: block;
+    line-height: 1;
+    text-shadow: 0 0 15px rgba(215, 119, 255, 0.3);
+}
+
+/* Адаптация под мобильные */
+@media (max-width: 500px) {
+    .profile-modal {
+        padding: 20px 16px;
+        margin: 16px;
+        max-height: 90vh;
+    }
+
+    .profile-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .profile-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .profile-stat {
+        padding: 14px 10px;
+    }
+
+    .profile-stat-value {
+        font-size: 1.4rem;
+    }
+
+    .profile-close {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        width: auto;
+        padding: 8px;
+        justify-content: center;
+    }
+}

@@ -116,5 +116,76 @@
             </div>
         </aside>
     </main>
+    <div class="profile-overlay hidden" id="profile-overlay">
+        <section class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+            <!-- Шапка профиля -->
+            <header class="profile-header">
+                <h2 id="profile-title">ПРОФИЛЬ ИГРОКА</h2>
+
+                <button class="profile-close" id="profile-close" aria-label="Закрыть профиль">
+                    &times;
+                </button>
+            </header>
+
+            <!-- Общая статистика -->
+            <section class="profile-section">
+                <h3>ОБЩАЯ СТАТИСТИКА</h3>
+
+                <div class="profile-stats">
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Всего кликов</div>
+                        <div class="profile-stat-value" id="profile-total-clicks">0</div>
+                    </article>
+
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Всего заработано</div>
+                        <div class="profile-stat-value" id="profile-total-earned">0</div>
+                    </article>
+
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Текущий баланс</div>
+                        <div class="profile-stat-value" id="profile-balance">0</div>
+                    </article>
+
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Всего покупок</div>
+                        <div class="profile-stat-value" id="profile-purchases">0</div>
+                    </article>
+
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Время в игре</div>
+                        <div class="profile-stat-value" id="profile-play-time">0 ч 0 мин</div>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Характеристики -->
+            <section class="profile-section">
+                <h3>ХАРАКТЕРИСТИКИ</h3>
+
+                <div class="profile-stats">
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Сила клика</div>
+                        <div class="profile-stat-value" id="profile-click-power">+1.0</div>
+                    </article>
+
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Уровень автокликера</div>
+                        <div class="profile-stat-value" id="profile-auto-level">0</div>
+                    </article>
+
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Множитель</div>
+                        <div class="profile-stat-value" id="profile-multiplier">x1.00</div>
+                    </article>
+
+                    <article class="profile-stat">
+                        <div class="profile-stat-label">Уровень усиленного клика</div>
+                        <div class="profile-stat-value" id="profile-click-level">0</div>
+                    </article>
+                </div>
+            </section>
+        </section>
+    </div>
 </body>
 </html>

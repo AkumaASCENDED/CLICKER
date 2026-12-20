@@ -9,7 +9,7 @@ let clickTimes = [];
 let lastGPMUpdate = Date.now();
 let incomeHistory = [];
 
-// улучшененный клик:
+// улучшенный клик:
 let clickUpgradeLevel = 0;
 let clickUpgradeCost = 40;
 
@@ -36,68 +36,95 @@ const clicksDisplay = document.querySelector('#clicks');
 const balanceDisplay = document.querySelector('#balance');
 const clickPowerDisplay = document.querySelector('#click-power');
 
-const buyedClickPowerLevelDisplay = document.querySelector('#buyed-clickPower-level')
-const buyedClickPowerInfoDisplay = document.querySelector('#buyed-clickPower-info')
-const buyedAutoClickerLevelDisplay = document.querySelector('#buyed-autoClicker-level')
-const buyedAutoClickerInfoDisplay = document.querySelector('#buyed-autoClicker-info')
-const buyedMultiplierLevelDisplay = document.querySelector('#buyed-multiplier-level')
-const buyedMultiplierInfoDisplay = document.querySelector('#buyed-multiplier-info')
+const buyedClickPowerLevelDisplay = document.querySelector('#buyed-clickPower-level');
+const buyedClickPowerInfoDisplay = document.querySelector('#buyed-clickPower-info');
+const buyedAutoClickerLevelDisplay = document.querySelector('#buyed-autoClicker-level');
+const buyedAutoClickerInfoDisplay = document.querySelector('#buyed-autoClicker-info');
+const buyedMultiplierLevelDisplay = document.querySelector('#buyed-multiplier-level');
+const buyedMultiplierInfoDisplay = document.querySelector('#buyed-multiplier-info');
 
-const buyedClickPowerCard = document.querySelector('#buyed-click-power-card')
-const buyedAutoClickerCard = document.querySelector('#buyed-auto-clicker-card')
-const buyedMultiplierCard = document.querySelector('#buyed-multiplier-card')
-const buyedUpgrades = document.querySelector('#buyed-upgrades')
+const buyedClickPowerCard = document.querySelector('#buyed-click-power-card');
+const buyedAutoClickerCard = document.querySelector('#buyed-auto-clicker-card');
+const buyedMultiplierCard = document.querySelector('#buyed-multiplier-card');
+const buyedUpgrades = document.querySelector('#buyed-upgrades');
 
 const clickerArea = document.querySelector('.clicker');
 
 const upgradeButton = document.querySelector('#buy-click-upgrade');
 const purchasesDisplay = document.querySelector('#purchases-count');
-const autoClickerButton = document.querySelector('#buy-auto-clicker')
-const multiplierButton = document.querySelector('#buy-multiplier')
+const autoClickerButton = document.querySelector('#buy-auto-clicker');
+const multiplierButton = document.querySelector('#buy-multiplier');
 
-const cpsDisplay = document.querySelector('#cps-value')
-const autoCPSDisplay = document.querySelector('#auto-cps-value')
+const cpsDisplay = document.querySelector('#cps-value');
+const autoCPSDisplay = document.querySelector('#auto-cps-value');
 
-const multiplierDisplay = document.querySelector('#multiplier-value')
-const gpmDisplay = document.querySelector('#gpm-value')
+const multiplierDisplay = document.querySelector('#multiplier-value');
+const gpmDisplay = document.querySelector('#gpm-value');
+
+// Профиль
+const profileButton = document.querySelector('.player-profile');
+const profileOverlay = document.querySelector('#profile-overlay');
+const profileClose = document.querySelector('#profile-close');
+
+const profileTotalClicks = document.querySelector('#profile-total-clicks');
+const profileTotalEarned = document.querySelector('#profile-total-earned');
+const profileBalance = document.querySelector('#profile-balance');
+const profilePurchases = document.querySelector('#profile-purchases');
+const profilePlayTime = document.querySelector('#profile-play-time');
+const profileClickPower = document.querySelector('#profile-click-power');
+const profileAutoLevel = document.querySelector('#profile-auto-level');
+const profileMultiplier = document.querySelector('#profile-multiplier');
+const profileClickLevel = document.querySelector('#profile-click-level');
+
+let totalPlayTime = 0;
+let gameStartTime = Date.now();
+
+function formatPlayTime(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+    return `${hours} ч ${minutes} мин`;
+}
 
 function updateDisplay() {
     clicksDisplay.textContent = totalClicks;
     balanceDisplay.textContent = Math.ceil(balance);
     clickPowerDisplay.textContent = `+${getClickPower().toFixed(1)} за нажатие`;
 
-    buyedClickPowerLevelDisplay.textContent = `Усиленный клик (уровень ${clickUpgradeLevel})`
-    buyedClickPowerInfoDisplay.textContent = `Ваш Усиленный клик прямо сейчас дает вам +${(clickPower - 1).toFixed(1)} за нажатие`
+    buyedClickPowerLevelDisplay.textContent = `Усиленный клик (уровень ${clickUpgradeLevel})`;
+    buyedClickPowerInfoDisplay.textContent = `Ваш Усиленный клик прямо сейчас дает вам +${(clickPower - 1).toFixed(1)} за нажатие`;
 
-    buyedAutoClickerLevelDisplay.textContent = `Автокликер (уровень ${autoClickerLevel})`
-    buyedAutoClickerInfoDisplay.textContent = `+${(clickPower * autoClickerLevel).toFixed(1)} авто CPS (${autoClickerLevel} кликов в секунду)`
-    multiplierDisplay.textContent = `x${multiplier.toFixed(2)}`
+    buyedAutoClickerLevelDisplay.textContent = `Автокликер (уровень ${autoClickerLevel})`;
+    buyedAutoClickerInfoDisplay.textContent = `+${(clickPower * autoClickerLevel).toFixed(1)} авто CPS (${autoClickerLevel} кликов в секунду)`;
 
-    buyedMultiplierLevelDisplay.textContent = `Множитель (уровень ${multiplierLevel})`
-    buyedMultiplierInfoDisplay.textContent = `увеличивает ваш доход от всех источников в x${multiplier.toFixed(2)} раз`
+    multiplierDisplay.textContent = `x${multiplier.toFixed(2)}`;
+
+    buyedMultiplierLevelDisplay.textContent = `Множитель (уровень ${multiplierLevel})`;
+    buyedMultiplierInfoDisplay.textContent = `увеличивает ваш доход от всех источников в x${multiplier.toFixed(2)} раз`;
 
     if (purchases > 0) {
-        buyedUpgrades.classList.remove('hidden')
+        buyedUpgrades.classList.remove('hidden');
     } else {
-        buyedUpgrades.classList.add('hidden')
+        buyedUpgrades.classList.add('hidden');
     }
 
     if (clickUpgradeLevel > 0) {
-        buyedClickPowerCard.classList.remove('hidden')
+        buyedClickPowerCard.classList.remove('hidden');
     } else {
-        buyedClickPowerCard.classList.add('hidden')
+        buyedClickPowerCard.classList.add('hidden');
     }
 
     if (autoClickerLevel > 0) {
-        buyedAutoClickerCard.classList.remove('hidden')
+        buyedAutoClickerCard.classList.remove('hidden');
     } else {
-        buyedAutoClickerCard.classList.add('hidden')
+        buyedAutoClickerCard.classList.add('hidden');
     }
 
     if (multiplierLevel > 0) {
-        buyedMultiplierCard.classList.remove('hidden')
+        buyedMultiplierCard.classList.remove('hidden');
     } else {
-        buyedMultiplierCard.classList.add('hidden')
+        buyedMultiplierCard.classList.add('hidden');
     }
 
     autoCPSDisplay.textContent = (getClickPower() * autoClickerLevel).toFixed(1);
@@ -111,6 +138,18 @@ function updateDisplay() {
 
     multiplierButton.textContent = `Купить — ${multiplierGoal} кликов`;
     multiplierButton.disabled = totalClicks < multiplierGoal;
+
+    profileTotalClicks.textContent = totalClicks;
+    profileTotalEarned.textContent = Math.ceil(totalEarned);
+    profileBalance.textContent = Math.ceil(balance);
+    profilePurchases.textContent = purchases;
+    profilePlayTime.textContent = formatPlayTime(
+        totalPlayTime + (Date.now() - gameStartTime)
+    );
+    profileClickPower.textContent = `+${getClickPower().toFixed(1)}`;
+    profileAutoLevel.textContent = autoClickerLevel;
+    profileMultiplier.textContent = `x${multiplier.toFixed(2)}`;
+    profileClickLevel.textContent = clickUpgradeLevel;
 }
 
 function gameTick() {
@@ -123,6 +162,7 @@ function saveGame() {
         totalClicks: totalClicks,
         balance: balance,
         totalEarned: totalEarned,
+        totalPlayTime: totalPlayTime + (Date.now() - gameStartTime),
         clickPower: clickPower,
         purchases: purchases,
 
@@ -136,17 +176,18 @@ function saveGame() {
         multiplierGoal: multiplierGoal
     };
 
-    localStorage.setItem('saveClicker', JSON.stringify(gameData))
+    localStorage.setItem('saveClicker', JSON.stringify(gameData));
 }
 
 function loadGame() {
     const savedData = localStorage.getItem('saveClicker');
 
-    if(!savedData) {
+    if (!savedData) {
         return;
     }
 
     let gameData;
+
     try {
         gameData = JSON.parse(savedData);
     } catch (e) {
@@ -169,6 +210,9 @@ function loadGame() {
     multiplierGoal = gameData.multiplierGoal || 2500;
 
     multiplier = baseMultiplier ** multiplierLevel;
+
+    totalPlayTime = gameData.totalPlayTime || 0;
+    gameStartTime = Date.now();
 }
 
 function getClickPower() {
@@ -201,100 +245,13 @@ function updateCPS() {
 
     cpsDisplay.textContent = cps;
 }
-function generateAutoIncome() {
-    const autoIncome = getClickPower() * autoClickerLevel;
-    balance += autoIncome;
-    totalEarned += autoIncome;
-
-    incomeHistory.push({
-        amount: autoIncome,
-        time: Date.now()
-    });
-
-    updateDisplay();
-}
-
-// игровая кнопка
-clickButton.addEventListener('click', function() {
-    totalClicks += 1;
-    const clickIncome = getClickPower()
-    balance += clickIncome;
-    totalEarned += clickIncome;
-
-    clickTimes.push(Date.now());
-
-    incomeHistory.push({
-        amount: clickIncome,
-        time: Date.now()
-    });
-
-    updateCPS();
-    updateDisplay();
-    showClickFeedback();
-});
-
-// МАГАЗИН
-// Покупка усиленного клика
-upgradeButton.addEventListener('click', function() {
-    if (balance < clickUpgradeCost) {
-        return;
-    }
-
-    balance -= clickUpgradeCost;
-    clickUpgradeLevel += 1;
-    purchases += 1;
-
-    clickPower = Number(
-        (clickPower * clickPowerGrowth).toFixed(3)
-    );
-
-    clickUpgradeCost = Math.ceil(
-        (baseUpgradeCost + (clickUpgradeCost * clickUpgradePriceGrowth))
-    );
-
-    updateDisplay();
-    saveGame();
-});
-
-// Автокликер
-autoClickerButton.addEventListener('click', function() {
-    if (balance < autoClickerCost) {
-        return;
-    }
-
-    balance -= autoClickerCost;
-    autoClickerLevel += 1;
-    purchases += 1;
-
-    autoClickerCost = Math.ceil(
-        autoClickerCost +
-        autoClickerFixedCost +
-        autoClickerCost * autoClickerPriceGrowth
-    );
-    updateDisplay();
-    saveGame();
-})
-
-// Множитель
-multiplierButton.addEventListener('click', function() {
-    if (totalClicks < multiplierGoal) {
-        return;
-    }
-
-    purchases += 1;
-
-    multiplierLevel += 1;
-    multiplier = baseMultiplier ** multiplierLevel;
-    multiplierGoal += 2500;
-    updateDisplay();
-    saveGame();
-})
 
 function updateGPM() {
     const currentTime = Date.now();
+    const previousUpdate = lastGPMUpdate;
 
     const income = incomeHistory.filter(function(item) {
-        return item.time > lastGPMUpdate &&
+        return item.time > previousUpdate &&
                item.time <= currentTime;
     });
 
@@ -310,6 +267,118 @@ function updateGPM() {
 
     lastGPMUpdate = currentTime;
 }
+
+function generateAutoIncome() {
+    const autoIncome = getClickPower() * autoClickerLevel;
+
+    balance += autoIncome;
+    totalEarned += autoIncome;
+
+    incomeHistory.push({
+        amount: autoIncome,
+        time: Date.now()
+    });
+
+    updateDisplay();
+}
+
+// Игровая кнопка:
+clickButton.addEventListener('click', function() {
+    totalClicks += 1;
+
+    const clickIncome = getClickPower();
+
+    balance += clickIncome;
+    totalEarned += clickIncome;
+
+    clickTimes.push(Date.now());
+
+    incomeHistory.push({
+        amount: clickIncome,
+        time: Date.now()
+    });
+
+    updateCPS();
+    updateDisplay();
+    showClickFeedback();
+});
+
+// МАГАЗИН:
+// Покупка усиленного клика:
+upgradeButton.addEventListener('click', function() {
+    if (balance < clickUpgradeCost) {
+        return;
+    }
+
+    balance -= clickUpgradeCost;
+    clickUpgradeLevel += 1;
+    purchases += 1;
+
+    clickPower = Number(
+        (clickPower * clickPowerGrowth).toFixed(3)
+    );
+
+    clickUpgradeCost = Math.ceil(
+        baseUpgradeCost + (clickUpgradeCost * clickUpgradePriceGrowth)
+    );
+
+    updateDisplay();
+    saveGame();
+});
+
+// Автокликер:
+autoClickerButton.addEventListener('click', function() {
+    if (balance < autoClickerCost) {
+        return;
+    }
+
+    balance -= autoClickerCost;
+    autoClickerLevel += 1;
+    purchases += 1;
+
+    autoClickerCost = Math.ceil(
+        autoClickerCost +
+        autoClickerFixedCost +
+        autoClickerCost * autoClickerPriceGrowth
+    );
+
+    updateDisplay();
+    saveGame();
+});
+
+// Множитель:
+multiplierButton.addEventListener('click', function() {
+    if (totalClicks < multiplierGoal) {
+        return;
+    }
+
+    purchases += 1;
+
+    multiplierLevel += 1;
+    multiplier = baseMultiplier ** multiplierLevel;
+    multiplierGoal += 2500;
+
+    updateDisplay();
+    saveGame();
+});
+
+// Открытие профиля:
+profileButton.addEventListener('click', function() {
+    profileOverlay.classList.remove('hidden');
+});
+
+// Закрытие профиля:
+profileClose.addEventListener('click', function() {
+    profileOverlay.classList.add('hidden');
+});
+
+// Закрытие при клике вне окна:
+profileOverlay.addEventListener('click', function(event) {
+    if (event.target === profileOverlay) {
+        profileOverlay.classList.add('hidden');
+    }
+});
+
 loadGame();
 
 updateDisplay();
@@ -317,5 +386,8 @@ updateCPS();
 
 setInterval(updateCPS, 100);
 setInterval(gameTick, 1000);
+setInterval(saveGame, 20000);
 
-setInterval(saveGame, 20000) 
+window.addEventListener('beforeunload', function() {
+    saveGame();
+});
