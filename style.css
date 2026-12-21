@@ -15,87 +15,24 @@ body {
     color: #f5eaff;
     position: relative;
     isolation: isolate;
-    background: #100819;
+    background:
+        radial-gradient(
+            ellipse at 15% 20%,
+            rgba(105, 25, 145, 0.28),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 85% 70%,
+            rgba(75, 20, 115, 0.22),
+            transparent 45%
+        ),
+        radial-gradient(
+            ellipse at 55% 100%,
+            rgba(120, 25, 100, 0.12),
+            transparent 40%
+        ),
+        #100819;
     font-family: 'Manrope', sans-serif;
-}
-
-body::before, body::after {
-    content: "";
-    position: fixed;
-    inset: -35%;
-    z-index: -1;
-    pointer-events: none;
-    filter: blur(55px);
-    will-change: transform;
-}
-
-body::before {
-    opacity: 0.75;
-
-    background:
-        radial-gradient(
-            ellipse at 30% 35%,
-            rgba(145, 30, 190, 0.42),
-            transparent 35%
-        ),
-        radial-gradient(
-            ellipse at 70% 65%,
-            rgba(75, 20, 125, 0.22),
-            transparent 38%
-        ),
-        radial-gradient(
-            ellipse at 55% 20%,
-            rgba(185, 45, 155, 0.22),
-            transparent 30%
-        );
-
-    animation: nebulaMove 18s ease-in-out infinite alternate;
-}
-
-body::after {
-    opacity: 0.65;
-
-    background:
-        radial-gradient(
-            ellipse at 65% 35%,
-            rgba(105, 30, 165, 0.32),
-            transparent 35%
-        ),
-        radial-gradient(
-            ellipse at 25% 75%,
-            rgba(150, 30, 165, 0.28),
-            transparent 35%
-        );
-
-    animation: nebulaMoveReverse 25s ease-in-out infinite alternate;
-}
-
-@keyframes nebulaMove {
-    0% {
-        transform: translate(-8%, -5%) rotate(0deg) scale(1);
-    }
-
-    50% {
-        transform: translate(4%, 6%) rotate(12deg) scale(1.12);
-    }
-
-    100% {
-        transform: translate(9%, -3%) rotate(-8deg) scale(1.05);
-    }
-}
-
-@keyframes nebulaMoveReverse {
-    0% {
-        transform: translate(7%, 5%) rotate(0deg) scale(1.1);
-    }
-
-    50% {
-        transform: translate(-5%, -7%) rotate(-15deg) scale(1);
-    }
-
-    100% {
-        transform: translate(-8%, 4%) rotate(10deg) scale(1.15);
-    }
 }
 
 button {

@@ -1,4 +1,4 @@
-let totalClicks = 0;
+﻿let totalClicks = 0;
 let balance = 0;
 let totalEarned = 0;
 let clickPower = 1;
@@ -15,7 +15,7 @@ let clickUpgradeCost = 40;
 
 const baseUpgradeCost = 40;
 const clickPowerGrowth = 1.1;
-const clickUpgradePriceGrowth = 1.22;
+const clickUpgradePriceGrowth = 1.2;
 
 // автокликер:
 let autoClickerLevel = 0;
@@ -69,7 +69,7 @@ const profileClose = document.querySelector('#profile-close');
 const profileTotalClicks = document.querySelector('#profile-total-clicks');
 const profileTotalEarned = document.querySelector('#profile-total-earned');
 const profileBalance = document.querySelector('#profile-balance');
-const profilePurchases = document.querySelector('#profile-purchases');
+
 const profilePlayTime = document.querySelector('#profile-play-time');
 const profileClickPower = document.querySelector('#profile-click-power');
 const profileAutoLevel = document.querySelector('#profile-auto-level');
@@ -142,7 +142,7 @@ function updateDisplay() {
     profileTotalClicks.textContent = totalClicks;
     profileTotalEarned.textContent = Math.ceil(totalEarned);
     profileBalance.textContent = Math.ceil(balance);
-    profilePurchases.textContent = purchases;
+
     profilePlayTime.textContent = formatPlayTime(
         totalPlayTime + (Date.now() - gameStartTime)
     );
@@ -155,6 +155,7 @@ function updateDisplay() {
 function gameTick() {
     generateAutoIncome();
     updateGPM();
+    updateDisplay();
 }
 
 function saveGame() {
@@ -179,6 +180,7 @@ function saveGame() {
     localStorage.setItem('saveClicker', JSON.stringify(gameData));
 }
 
+
 function loadGame() {
     const savedData = localStorage.getItem('saveClicker');
 
@@ -194,26 +196,55 @@ function loadGame() {
         return;
     }
 
-    totalClicks = gameData.totalClicks;
-    balance = gameData.balance;
-    totalEarned = gameData.totalEarned || 0;
-    clickPower = gameData.clickPower;
-    purchases = gameData.purchases;
+    if (!gameData || typeof gameData !== 'object' || Array.isArray(gameData)) {
+        return;
+    }
 
-    clickUpgradeLevel = gameData.clickUpgradeLevel;
-    clickUpgradeCost = gameData.clickUpgradeCost;
+    if (Number.isInteger(gameData.totalClicks) && gameData.totalClicks >= 0) {
+        totalClicks = gameData.totalClicks;
+    }
+    if (Number.isFinite(gameData.balance) && gameData.balance >= 0) {
+        balance = gameData.balance;
+    }
+    if (Number.isFinite(gameData.totalEarned) && gameData.totalEarned >= 0) {
+        totalEarned = gameData.totalEarned;
+    }
+    if (Number.isFinite(gameData.clickPower) && gameData.clickPower > 0) {
+        clickPower = gameData.clickPower;
+    }
+    if (Number.isInteger(gameData.purchases) && gameData.purchases >= 0) {
+        purchases = gameData.purchases;
+    }
 
-    autoClickerLevel = gameData.autoClickerLevel;
-    autoClickerCost = gameData.autoClickerCost;
+    if (Number.isInteger(gameData.clickUpgradeLevel) && gameData.clickUpgradeLevel >= 0) {
+        clickUpgradeLevel = gameData.clickUpgradeLevel;
+    }
+    if (Number.isFinite(gameData.clickUpgradeCost) && gameData.clickUpgradeCost > 0) {
+        clickUpgradeCost = gameData.clickUpgradeCost;
+    }
 
-    multiplierLevel = gameData.multiplierLevel || 0;
-    multiplierGoal = gameData.multiplierGoal || 2500;
+    if (Number.isInteger(gameData.autoClickerLevel) && gameData.autoClickerLevel >= 0) {
+        autoClickerLevel = gameData.autoClickerLevel;
+    }
+    if (Number.isFinite(gameData.autoClickerCost) && gameData.autoClickerCost > 0) {
+        autoClickerCost = gameData.autoClickerCost;
+    }
+
+    if (Number.isInteger(gameData.multiplierLevel) && gameData.multiplierLevel >= 0) {
+        multiplierLevel = gameData.multiplierLevel;
+    }
+    if (Number.isInteger(gameData.multiplierGoal) && gameData.multiplierGoal > 0) {
+        multiplierGoal = gameData.multiplierGoal;
+    }
+
+    if (Number.isFinite(gameData.totalPlayTime) && gameData.totalPlayTime >= 0) {
+        totalPlayTime = gameData.totalPlayTime;
+    }
 
     multiplier = baseMultiplier ** multiplierLevel;
-
-    totalPlayTime = gameData.totalPlayTime || 0;
     gameStartTime = Date.now();
 }
+
 
 function getClickPower() {
     return Math.ceil(clickPower * multiplier * 10) / 10;
@@ -278,8 +309,6 @@ function generateAutoIncome() {
         amount: autoIncome,
         time: Date.now()
     });
-
-    updateDisplay();
 }
 
 // Игровая кнопка:
