@@ -76,6 +76,9 @@ const profileAutoLevel = document.querySelector('#profile-auto-level');
 const profileMultiplier = document.querySelector('#profile-multiplier');
 const profileClickLevel = document.querySelector('#profile-click-level');
 
+const offlineIncomeRate = 0.25;
+const maxOfflineTime = 8 * 60 * 60 * 1000;
+
 let totalPlayTime = 0;
 let gameStartTime = Date.now();
 
@@ -164,6 +167,7 @@ function saveGame() {
         balance: balance,
         totalEarned: totalEarned,
         totalPlayTime: totalPlayTime + (Date.now() - gameStartTime),
+        savedAt: Date.now(),
         clickPower: clickPower,
         purchases: purchases,
 
@@ -243,6 +247,21 @@ function loadGame() {
 
     multiplier = baseMultiplier ** multiplierLevel;
     gameStartTime = Date.now();
+
+    if (Number.isFinite(gameData.savedAt) && gameData.savedAt > 0) {
+        const offlineTime = Math.min(
+            Math.max(Date.now() - gameData.savedAt, 0),
+            maxOfflineTime
+        );
+
+        const offlineIncome = getClickPower() *
+            autoClickerLevel *
+            offlineIncomeRate *
+            (offlineTime / 1000);
+
+        balance += offlineIncome;
+        totalEarned += offlineIncome;
+    }
 }
 
 
@@ -409,6 +428,7 @@ profileOverlay.addEventListener('click', function(event) {
 });
 
 loadGame();
+saveGame();
 
 updateDisplay();
 updateCPS();
