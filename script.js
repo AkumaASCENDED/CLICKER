@@ -163,30 +163,43 @@ function gameTick() {
 
 function saveGame() {
     const gameData = {
-        totalClicks: totalClicks,
-        balance: balance,
-        totalEarned: totalEarned,
+        version: 1,
+
+        totalClicks,
+        balance,
+        totalEarned,
         totalPlayTime: totalPlayTime + (Date.now() - gameStartTime),
         savedAt: Date.now(),
-        clickPower: clickPower,
-        purchases: purchases,
 
-        clickUpgradeLevel: clickUpgradeLevel,
-        clickUpgradeCost: clickUpgradeCost,
+        clickPower,
+        purchases,
 
-        autoClickerLevel: autoClickerLevel,
-        autoClickerCost: autoClickerCost,
+        clickUpgradeLevel,
+        clickUpgradeCost,
 
-        multiplierLevel: multiplierLevel,
-        multiplierGoal: multiplierGoal
+        autoClickerLevel,
+        autoClickerCost,
+
+        multiplierLevel,
+        multiplierGoal
     };
 
-    localStorage.setItem('saveClicker', JSON.stringify(gameData));
+    try {
+        localStorage.setItem('saveClicker', JSON.stringify(gameData));
+    } catch (e) {
+        console.warn('Не удалось сохранить игру:', e);
+    }
 }
 
-
 function loadGame() {
-    const savedData = localStorage.getItem('saveClicker');
+    let savedData;
+
+    try {
+        savedData = localStorage.getItem('saveClicker');
+    } catch (e) {
+        console.warn('Не удалось получить сохранение:', e);
+        return;
+    }
 
     if (!savedData) {
         return;
@@ -200,55 +213,100 @@ function loadGame() {
         return;
     }
 
-    if (!gameData || typeof gameData !== 'object' || Array.isArray(gameData)) {
+    if (
+        !gameData ||
+        typeof gameData !== 'object' ||
+        Array.isArray(gameData) ||
+        (gameData.version !== undefined && gameData.version !== 1)
+    ) {
         return;
     }
 
-    if (Number.isInteger(gameData.totalClicks) && gameData.totalClicks >= 0) {
-        totalClicks = gameData.totalClicks;
-    }
-    if (Number.isFinite(gameData.balance) && gameData.balance >= 0) {
-        balance = gameData.balance;
-    }
-    if (Number.isFinite(gameData.totalEarned) && gameData.totalEarned >= 0) {
-        totalEarned = gameData.totalEarned;
-    }
-    if (Number.isFinite(gameData.clickPower) && gameData.clickPower > 0) {
-        clickPower = gameData.clickPower;
-    }
-    if (Number.isInteger(gameData.purchases) && gameData.purchases >= 0) {
-        purchases = gameData.purchases;
+    const validData =
+        Number.isSafeInteger(gameData.totalClicks) &&
+        gameData.totalClicks >= 0 &&
+
+        Number.isFinite(gameData.balance) &&
+        gameData.balance >= 0 &&
+
+        Number.isFinite(gameData.totalEarned) &&
+        gameData.totalEarned >= gameData.balance &&
+
+        Number.isFinite(gameData.totalPlayTime) &&
+        gameData.totalPlayTime >= 0 &&
+
+        Number.isFinite(gameData.clickPower) &&
+        gameData.clickPower > 0 &&
+        gameData.clickPower <= 1e12 &&
+
+        Number.isSafeInteger(gameData.purchases) &&
+        gameData.purchases >= 0 &&
+
+        Number.isSafeInteger(gameData.clickUpgradeLevel) &&
+        gameData.clickUpgradeLevel >= 0 &&
+        gameData.clickUpgradeLevel <= 100000 &&
+
+        Number.isFinite(gameData.clickUpgradeCost) &&
+        gameData.clickUpgradeCost > 0 &&
+
+        Number.isSafeInteger(gameData.autoClickerLevel) &&
+        gameData.autoClickerLevel >= 0 &&
+        gameData.autoClickerLevel <= 100000 &&
+
+        Number.isFinite(gameData.autoClickerCost) &&
+        gameData.autoClickerCost > 0 &&
+
+        Number.isSafeInteger(gameData.multiplierLevel) &&
+        gameData.multiplierLevel >= 0 &&
+        gameData.multiplierLevel <= 1000 &&
+
+        Number.isSafeInteger(gameData.multiplierGoal) &&
+        gameData.multiplierGoal === 2500 * (gameData.multiplierLevel + 1) &&
+
+        gameData.purchases >=
+            gameData.clickUpgradeLevel +
+            gameData.autoClickerLevel +
+            gameData.multiplierLevel &&
+
+        (
+            gameData.savedAt === undefined ||
+            (
+                Number.isFinite(gameData.savedAt) &&
+                gameData.savedAt > 0
+            )
+        );
+
+    if (!validData) {
+        return;
     }
 
-    if (Number.isInteger(gameData.clickUpgradeLevel) && gameData.clickUpgradeLevel >= 0) {
-        clickUpgradeLevel = gameData.clickUpgradeLevel;
-    }
-    if (Number.isFinite(gameData.clickUpgradeCost) && gameData.clickUpgradeCost > 0) {
-        clickUpgradeCost = gameData.clickUpgradeCost;
+    const loadedMultiplier = baseMultiplier ** gameData.multiplierLevel;
+
+    if (!Number.isFinite(loadedMultiplier)) {
+        return;
     }
 
-    if (Number.isInteger(gameData.autoClickerLevel) && gameData.autoClickerLevel >= 0) {
-        autoClickerLevel = gameData.autoClickerLevel;
-    }
-    if (Number.isFinite(gameData.autoClickerCost) && gameData.autoClickerCost > 0) {
-        autoClickerCost = gameData.autoClickerCost;
-    }
+    totalClicks = gameData.totalClicks;
+    balance = gameData.balance;
+    totalEarned = gameData.totalEarned;
+    totalPlayTime = gameData.totalPlayTime;
 
-    if (Number.isInteger(gameData.multiplierLevel) && gameData.multiplierLevel >= 0) {
-        multiplierLevel = gameData.multiplierLevel;
-    }
-    if (Number.isInteger(gameData.multiplierGoal) && gameData.multiplierGoal > 0) {
-        multiplierGoal = gameData.multiplierGoal;
-    }
+    clickPower = gameData.clickPower;
+    purchases = gameData.purchases;
 
-    if (Number.isFinite(gameData.totalPlayTime) && gameData.totalPlayTime >= 0) {
-        totalPlayTime = gameData.totalPlayTime;
-    }
+    clickUpgradeLevel = gameData.clickUpgradeLevel;
+    clickUpgradeCost = gameData.clickUpgradeCost;
 
-    multiplier = baseMultiplier ** multiplierLevel;
+    autoClickerLevel = gameData.autoClickerLevel;
+    autoClickerCost = gameData.autoClickerCost;
+
+    multiplierLevel = gameData.multiplierLevel;
+    multiplierGoal = gameData.multiplierGoal;
+
+    multiplier = loadedMultiplier;
     gameStartTime = Date.now();
 
-    if (Number.isFinite(gameData.savedAt) && gameData.savedAt > 0) {
+    if (gameData.savedAt !== undefined) {
         const offlineTime = Math.min(
             Math.max(Date.now() - gameData.savedAt, 0),
             maxOfflineTime
@@ -319,6 +377,8 @@ function updateGPM() {
 }
 
 function generateAutoIncome() {
+    if (autoClickerLevel === 0) return;
+
     const autoIncome = getClickPower() * autoClickerLevel;
 
     balance += autoIncome;
